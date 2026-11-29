@@ -41,6 +41,7 @@ public struct TagFormReducer: Sendable {
         public var permissionsForm: PermissionsFormReducer.State
 
         public init(
+            name: String? = nil,
             server: Server,
             tag: Tag? = nil
         ) {
@@ -51,6 +52,10 @@ public struct TagFormReducer: Sendable {
             )
             self.server = server
             input = TagFormInput(tag: tag)
+            // Only a new tag takes the suggested name; an existing one keeps its own.
+            if tag == nil, let name {
+                input.name.value = name
+            }
         }
 
         var section = TagFormSection.form

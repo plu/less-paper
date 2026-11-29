@@ -52,6 +52,23 @@
         }
       }
     },
+    "aiSuggestions": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KI-Vorschläge"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Suggestions"
+          }
+        }
+      }
+    },
     "all": {
       "extractionState": "manual",
       "localizations": {
@@ -1110,6 +1127,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Create link"
+          }
+        }
+      }
+    },
+    "createSuggestion": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@“ erstellen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create “%@”"
           }
         }
       }
@@ -2284,6 +2318,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "No"
+          }
+        }
+      }
+    },
+    "noAISuggestionsFound": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Vorschläge"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No suggestions"
           }
         }
       }

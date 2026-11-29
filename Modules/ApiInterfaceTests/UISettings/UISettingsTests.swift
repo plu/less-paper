@@ -90,4 +90,34 @@ struct UISettingsTests {
 
         #expect(settings.auditLogEnabled == nil)
     }
+
+    @Test
+    func aiEnabled_true() throws {
+        let settings = try JSONDecoder.apiDecoder.decode(
+            UISettings.Settings.self,
+            from: Data(#"{"ai_enabled": true, "version": "3.0.5"}"#.utf8)
+        )
+
+        #expect(settings.aiEnabled == true)
+    }
+
+    @Test
+    func aiEnabled_false() throws {
+        let settings = try JSONDecoder.apiDecoder.decode(
+            UISettings.Settings.self,
+            from: Data(#"{"ai_enabled": false, "version": "3.0.5"}"#.utf8)
+        )
+
+        #expect(settings.aiEnabled == false)
+    }
+
+    @Test
+    func aiEnabled_absent_isNil() throws {
+        let settings = try JSONDecoder.apiDecoder.decode(
+            UISettings.Settings.self,
+            from: Data(#"{"version": "2.18.4"}"#.utf8)
+        )
+
+        #expect(settings.aiEnabled == nil)
+    }
 }

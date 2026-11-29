@@ -1,6 +1,74 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "aiSuggestionsFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die KI konnte nicht antworten. Versuche es später noch einmal."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The AI could not answer. Try again later."
+          }
+        }
+      }
+    },
+    "aiSuggestionsForbidden": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du hast keine Berechtigung, dieses Dokument zu ändern."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You don't have permission to change this document."
+          }
+        }
+      }
+    },
+    "aiSuggestionsNotEnabled": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KI ist auf diesem Server nicht aktiviert."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI is not enabled on this server."
+          }
+        }
+      }
+    },
+    "aiSuggestionsTimedOut": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die KI hat zu lange gebraucht. Versuche es noch einmal."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The AI took too long to answer. Try again."
+          }
+        }
+      }
+    },
     "confirmAssignment": {
       "extractionState": "manual",
       "localizations": {

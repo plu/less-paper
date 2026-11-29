@@ -119,4 +119,22 @@ struct CorrespondentFormReducerTests {
         }
         #expect(toasts.value == [.error("Some fields have errors")])
     }
+
+    @Test
+    func test_init_withName_prefillsName() {
+        let state = CorrespondentFormReducer.State(name: "IKEAs", server: .testValue())
+
+        #expect(state.input.name.value == "IKEAs")
+    }
+
+    @Test
+    func test_init_editing_ignoresName() {
+        let state = CorrespondentFormReducer.State(
+            correspondent: .testValue(name: "IKEA"),
+            name: "X",
+            server: .testValue()
+        )
+
+        #expect(state.input.name.value == "IKEA")
+    }
 }

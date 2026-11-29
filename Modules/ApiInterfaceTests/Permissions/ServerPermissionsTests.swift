@@ -106,6 +106,17 @@ struct ServerPermissionsTests {
         #expect(ServerPermissions(server: server).canViewHistory(of: .testValue(owner: 6)))
     }
 
+    @Test
+    func aiEnabled_readsSharedCache() {
+        let server = Server.testValue()
+
+        @Shared(.aiEnabled(server))
+        var aiEnabled: Bool?
+        $aiEnabled.withLock { $0 = true }
+
+        #expect(ServerPermissions(server: server).aiEnabled == true)
+    }
+
     private func writeHistory(
         user: User,
         permissions: [Permission]?,

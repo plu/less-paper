@@ -82,8 +82,10 @@ extension ApiClientDelegate: Get.APIClientDelegate {
             throw ForwardAuthError.required(redirectURL)
         }
 
-        if (400 ..< 500).contains(response.statusCode) {
-            let error = try JSONDecoder().decode(ApiError.self, from: data)
+        // Not every 4xx carries JSON: paperless answers some with plain text, which would otherwise
+        // surface as a decoding error and lose the status code callers branch on.
+        if (400 ..< 500).contains(response.statusCode),
+           let error = try? JSONDecoder().decode(ApiError.self, from: data) {
             throw error
         }
         guard (200 ..< 300).contains(response.statusCode) else {

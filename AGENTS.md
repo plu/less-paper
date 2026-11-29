@@ -743,3 +743,22 @@ Two invariants `verify()` enforces rather than documents, because both fail sile
 paperless expands a superuser's effective permissions into `ui_settings`, so that user arrives
 holding all 162 and the ordinary `contains()` check already answers true. The bypass is belt and
 braces against a server that stops doing that, and only the unit tests reach it.
+
+## Both paperless stacks have AI suggestions, against a fake model
+
+`paperless-dev` and `paperless-ci` run with `PAPERLESS_AI_ENABLED=true`. Their LLM is `fake-llm`
+(`docker/fake-llm/server.py`): a small OpenAI-compatible server in the same compose project that
+answers paperless's one tool call with deterministic suggestions. Each answer has the seed names
+found in the document's content, which resolve to existing IDs, and one `Fake LLM …` name per kind,
+which comes back as `suggested_*`. The first matched correspondent is misspelled just enough to
+fuzzy-match, which paperless reports both as an ID and as a `suggested_*` name. The compose file
+defaults `PAPERLESS_AI_ENABLED` to false; `docker:start` sets it for both stacks.
+
+The app learns whether AI is on from `settings.ai_enabled` in `/api/ui_settings/`, the same flag
+the paperless web UI reads. Do not probe `/api/documents/{id}/ai_suggestions/` for its 400.
+
+To test the failure paths, put a marker in a document's content: `fake-llm:error` gives a 500 on
+3.0.5, `fake-llm:timeout` gives a 503 after the OpenAI client's retries (about 90 s), and
+`fake-llm:slow` adds a 20 s delay. paperless caches successful answers per document, so a document
+that already has an answer cached ignores the marker until its `:1:doc_<id>_suggest` key in Redis is
+deleted. The commands use `paperless-dev`; for CI the containers are `paperless-ci-*`.

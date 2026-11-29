@@ -34,6 +34,14 @@ public extension SharedReaderKey where Self == FileStorageKey<Bool?> {
             encoder: .apiEncoder
         )
     }
+
+    static func aiEnabled(_ server: Server) -> Self {
+        .fileStorage(
+            .applicationGroupDirectory.appending(component: "\(server.id)-ai-enabled.json"),
+            decoder: .apiDecoder,
+            encoder: .apiEncoder
+        )
+    }
 }
 
 public extension SharedReaderKey where Self == FileStorageKey<IdentifiedArrayOf<Correspondent>>.Default {

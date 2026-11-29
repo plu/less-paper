@@ -42,6 +42,7 @@ public struct StoragePathFormReducer: Sendable {
 
         public init(
             storagePath: StoragePath? = nil,
+            name: String? = nil,
             server: Server
         ) {
             self.storagePathId = storagePath?.id
@@ -51,6 +52,10 @@ public struct StoragePathFormReducer: Sendable {
             )
             self.server = server
             input = StoragePathFormInput(storagePath: storagePath)
+            // Only a new object takes the suggested name; an existing one keeps its own.
+            if storagePath == nil, let name {
+                input.name.value = name
+            }
         }
 
         var section = StoragePathFormSection.form

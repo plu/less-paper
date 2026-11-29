@@ -119,4 +119,22 @@ struct DocumentTypeFormReducerTests {
         }
         #expect(toasts.value == [.error("Some fields have errors")])
     }
+
+    @Test
+    func test_init_withName_prefillsName() {
+        let state = DocumentTypeFormReducer.State(name: "IKEAs", server: .testValue())
+
+        #expect(state.input.name.value == "IKEAs")
+    }
+
+    @Test
+    func test_init_editing_ignoresName() {
+        let state = DocumentTypeFormReducer.State(
+            documentType: .testValue(name: "IKEA"),
+            name: "X",
+            server: .testValue()
+        )
+
+        #expect(state.input.name.value == "IKEA")
+    }
 }

@@ -32,6 +32,17 @@ struct DocumentSheetView: View {
             }
         }
         .onAppear { send(.onAppear) }
+        // On the sheet, not on the header that opens it: a presented sheet inherits the environment
+        // of the view it hangs off, and the header's white foreground style would colour every
+        // unstyled text in it, text fields included.
+        .sheet(
+            item: $store.scope(
+                state: \.destination?.aiSuggestions,
+                action: \.destination.aiSuggestions
+            )
+        ) { store in
+            DocumentAISuggestionsView(store: store)
+        }
         .sheet(
             item: $store.scope(
                 state: \.destination?.documentDetail,
@@ -117,7 +128,18 @@ struct DocumentSheetView: View {
                 }
             },
             right: {
-                sectionMenu()
+                HStack(spacing: .x0) {
+                    if store.canRequestAISuggestions {
+                        Button {
+                            send(.aiSuggestionsButtonTapped)
+                        } label: {
+                            Image(systemName: "sparkles")
+                                .sheetHeaderTapTarget()
+                                .accessibilityLabel(.aiSuggestions)
+                        }
+                    }
+                    sectionMenu()
+                }
             }
         )
     }

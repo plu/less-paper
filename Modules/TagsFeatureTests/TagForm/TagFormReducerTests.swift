@@ -119,4 +119,22 @@ struct TagFormReducerTests {
         }
         #expect(toasts.value == [.error("Some fields have errors")])
     }
+
+    @Test
+    func test_init_withName_prefillsName() {
+        let state = TagFormReducer.State(name: "IKEAs", server: .testValue())
+
+        #expect(state.input.name.value == "IKEAs")
+    }
+
+    @Test
+    func test_init_editing_ignoresName() {
+        let state = TagFormReducer.State(
+            name: "X",
+            server: .testValue(),
+            tag: .testValue(name: "IKEA")
+        )
+
+        #expect(state.input.name.value == "IKEA")
+    }
 }

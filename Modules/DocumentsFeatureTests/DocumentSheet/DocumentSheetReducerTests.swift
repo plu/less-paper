@@ -5,6 +5,7 @@ import Components
 import ComposableArchitecture
 import Foundation
 import SwiftSharing
+import TagsFeature
 import Testing
 import TestSupport
 
@@ -631,5 +632,125 @@ struct DocumentSheetReducerTests {
 
         #expect(state.canViewNotes)
         #expect(!state.canCreateTag)
+    }
+
+    // MARK: - AI suggestions
+
+    @Test
+    func test_view_aiSuggestionsButtonTapped_presentsSheet() async throws {
+        seedAI(enabled: true)
+        var state = DocumentSheetReducer.State.testValue()
+        state.input.title = "Staged, not saved"
+        let store = TestStore(initialState: state) {
+            DocumentSheetReducer()
+        }
+
+        // The staged input, not the saved document: the suggestions apply on top of what the user
+        // has already changed.
+        await store.send(.view(.aiSuggestionsButtonTapped)) {
+            $0.destination = .aiSuggestions(DocumentAISuggestionsReducer.State(
+                documentId: $0.document.id,
+                input: $0.input,
+                server: $0.server
+            ))
+        }
+    }
+
+    @Test(arguments: [false, nil] as [Bool?])
+    func test_view_aiSuggestionsButtonTapped_aiNotEnabled_isIgnored(aiEnabled: Bool?) async throws {
+        seedAI(enabled: aiEnabled)
+        let store = TestStore(initialState: DocumentSheetReducer.State.testValue()) {
+            DocumentSheetReducer()
+        }
+
+        await store.send(.view(.aiSuggestionsButtonTapped))
+    }
+
+    @Test
+    func test_view_aiSuggestionsButtonTapped_offlineSnapshot_isIgnored() async throws {
+        seedAI(enabled: true)
+        let store = TestStore(initialState: DocumentSheetReducer.State.testValue(isOfflineSnapshot: true)) {
+            DocumentSheetReducer()
+        }
+
+        await store.send(.view(.aiSuggestionsButtonTapped))
+    }
+
+    @Test
+    func test_view_aiSuggestionsButtonTapped_withoutChangeDocument_isIgnored() async throws {
+        let server = Server.testValue()
+        seedAI(enabled: true)
+        @Shared(.permissions(server)) var permissions: [Permission]?
+        @Shared(.currentUser(server)) var currentUser: User?
+        $currentUser.withLock { $0 = .testValue(isSuperuser: false) }
+        $permissions.withLock { $0 = [.viewDocument] }
+        let store = TestStore(initialState: DocumentSheetReducer.State.testValue()) {
+            DocumentSheetReducer()
+        }
+
+        await store.send(.view(.aiSuggestionsButtonTapped))
+    }
+
+    @Test
+    func test_aiSuggestions_inputChanged_stagesInput() async throws {
+        seedAI(enabled: true)
+        var state = DocumentSheetReducer.State.testValue()
+        state.destination = .aiSuggestions(DocumentAISuggestionsReducer.State(
+            documentId: state.document.id,
+            input: state.input,
+            server: state.server
+        ))
+        var changed = state.input
+        changed.title = "Suggested by the AI"
+        let store = TestStore(initialState: state) {
+            DocumentSheetReducer()
+        }
+
+        await store.send(.destination(.presented(.aiSuggestions(.delegate(.inputChanged(changed)))))) {
+            $0.input = changed
+        }
+        #expect(store.state.isModified)
+        #expect(store.state.destination != nil)
+    }
+
+    @Test
+    func test_canRequestAISuggestions_onlyOnDetails() {
+        seedAI(enabled: true)
+
+        #expect(DocumentSheetReducer.State.testValue(section: .details).canRequestAISuggestions)
+        #expect(!DocumentSheetReducer.State.testValue(section: .notes).canRequestAISuggestions)
+    }
+
+    // The whole path a created tag takes: the tag form's save effect, the AI sheet, then back here.
+    @Test
+    func test_aiSuggestions_createdTag_reachesTheSheetInput() async throws {
+        seedAI(enabled: true)
+        let created = ApiInterface.Tag.testValue(id: 99, name: "Created")
+        var state = DocumentSheetReducer.State.testValue()
+        var ai = DocumentAISuggestionsReducer.State(
+            documentId: state.document.id,
+            input: state.input,
+            server: state.server
+        )
+        ai.suggestions = .testValue(suggestedTags: ["Created"])
+        ai.pendingCreateName = "Created"
+        ai.destination = .tagForm(TagFormReducer.State(name: "Created", server: state.server))
+        state.destination = .aiSuggestions(ai)
+        let store = TestStore(initialState: state) {
+            DocumentSheetReducer()
+        } withDependencies: {
+            $0.saveTag.execute = { _, _, _ in created }
+        }
+        store.exhaustivity = .off
+
+        await store.send(.destination(.presented(.aiSuggestions(.destination(.presented(.tagForm(.view(.saveButtonTapped))))))))
+        await store.skipReceivedActions()
+
+        #expect(store.state.input.tags.contains(created))
+    }
+
+    private func seedAI(enabled: Bool?) {
+        @Shared(.aiEnabled(Server.testValue())) var aiEnabled: Bool?
+        $aiEnabled.withLock { $0 = enabled }
     }
 }

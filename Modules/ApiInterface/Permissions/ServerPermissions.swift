@@ -26,10 +26,13 @@ public struct ServerPermissions: Equatable, Sendable {
 
     @Shared var auditLogEnabled: Bool?
 
+    @Shared public var aiEnabled: Bool?
+
     public init(server: Server) {
         _permissions = Shared(wrappedValue: nil, .permissions(server))
         _currentUser = Shared(wrappedValue: nil, .currentUser(server))
         _auditLogEnabled = Shared(wrappedValue: nil, .auditLogEnabled(server))
+        _aiEnabled = Shared(wrappedValue: nil, .aiEnabled(server))
     }
 
     public func can(_ permission: Permission) -> Bool {

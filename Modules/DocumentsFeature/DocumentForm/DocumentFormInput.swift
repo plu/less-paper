@@ -3,7 +3,7 @@ import Dependencies
 import Foundation
 import IdentifiedCollections
 
-struct DocumentFormInput: Equatable, Sendable {
+public struct DocumentFormInput: Equatable, Sendable {
 
     var archiveSerialNumber = ""
 
