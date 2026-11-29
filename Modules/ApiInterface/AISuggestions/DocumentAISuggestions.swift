@@ -56,21 +56,23 @@ public extension DocumentAISuggestions {
 
     // Every key is optional: the response is assembled from a model's answer, and a model that
     // returns nothing for a field must not fail the whole decode. The same goes for a date the model
-    // wrote in some other format - it is dropped rather than taking the rest down with it.
+    // wrote in some other format - it is dropped rather than taking the rest down with it. Repeats
+    // are dropped too, since each list becomes rows keyed by their values.
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         let title = try container.decodeIfPresent(String.self, forKey: .title)
         self.title = title?.isEmpty == false ? title : nil
-        correspondents = try container.decodeIfPresent([Correspondent.Id].self, forKey: .correspondents) ?? []
-        suggestedCorrespondents = try container.decodeIfPresent([String].self, forKey: .suggestedCorrespondents) ?? []
-        documentTypes = try container.decodeIfPresent([DocumentType.Id].self, forKey: .documentTypes) ?? []
-        suggestedDocumentTypes = try container.decodeIfPresent([String].self, forKey: .suggestedDocumentTypes) ?? []
-        storagePaths = try container.decodeIfPresent([StoragePath.Id].self, forKey: .storagePaths) ?? []
-        suggestedStoragePaths = try container.decodeIfPresent([String].self, forKey: .suggestedStoragePaths) ?? []
-        tags = try container.decodeIfPresent([Tag.Id].self, forKey: .tags) ?? []
-        suggestedTags = try container.decodeIfPresent([String].self, forKey: .suggestedTags) ?? []
+        correspondents = try (container.decodeIfPresent([Correspondent.Id].self, forKey: .correspondents) ?? []).uniqued()
+        suggestedCorrespondents = try (container.decodeIfPresent([String].self, forKey: .suggestedCorrespondents) ?? []).uniqued()
+        documentTypes = try (container.decodeIfPresent([DocumentType.Id].self, forKey: .documentTypes) ?? []).uniqued()
+        suggestedDocumentTypes = try (container.decodeIfPresent([String].self, forKey: .suggestedDocumentTypes) ?? []).uniqued()
+        storagePaths = try (container.decodeIfPresent([StoragePath.Id].self, forKey: .storagePaths) ?? []).uniqued()
+        suggestedStoragePaths = try (container.decodeIfPresent([String].self, forKey: .suggestedStoragePaths) ?? []).uniqued()
+        tags = try (container.decodeIfPresent([Tag.Id].self, forKey: .tags) ?? []).uniqued()
+        suggestedTags = try (container.decodeIfPresent([String].self, forKey: .suggestedTags) ?? []).uniqued()
         dates = try (container.decodeIfPresent([MaybeDecodable<Date>].self, forKey: .dates) ?? [])
             .compactMap(\.wrapped)
+            .uniqued()
     }
 
     static func testValue(
@@ -97,5 +99,13 @@ public extension DocumentAISuggestions {
             suggestedTags: suggestedTags,
             dates: dates
         )
+    }
+}
+
+private extension Array where Element: Hashable {
+
+    func uniqued() -> Self {
+        var seen = Set<Element>()
+        return filter { seen.insert($0).inserted }
     }
 }

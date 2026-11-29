@@ -48,6 +48,18 @@ struct GetDocumentAISuggestionsUseCaseTests {
         await expect(APIError.unacceptableStatusCode(500), throws: .failed)
     }
 
+    // The client's own timeout, when it gives up before paperless answers 503.
+    @Test
+    func execute_mapsURLErrorTimedOutToTimedOut() async {
+        await withDependencies {
+            $0.aiSuggestionsRepository.getAISuggestions = { _, _ in throw URLError(.timedOut) }
+        } operation: {
+            await #expect(throws: DocumentAISuggestionsError.timedOut) {
+                try await GetDocumentAISuggestionsUseCase.liveValue.execute(7, .testValue())
+            }
+        }
+    }
+
     // A JSON body carries the server's own message - "Invalid AI configuration." - which says more
     // than any mapping could.
     @Test

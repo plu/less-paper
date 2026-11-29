@@ -49,7 +49,12 @@ private extension AISuggestionsRepository {
             .send(.init(
                 path: "/api/documents/\(documentId)/ai_suggestions/",
                 method: .get
-            ))
+            ), configure: {
+                // Nothing comes back until the model has answered, and paperless allows it 120s
+                // plus its client's retries by default. URLSession's 60s would give up first and
+                // never let the server's own 503 arrive.
+                $0.timeoutInterval = 300
+            })
             .value
     }
 }

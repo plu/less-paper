@@ -54,6 +54,26 @@ struct DocumentAISuggestionsTests {
         #expect(try decode(#"{"dates":["2024-03-01","soon"]}"#).dates == [try createdDate("2024-03-01")])
     }
 
+    // A model can repeat itself, and every list here becomes a ForEach keyed by its values.
+    @Test
+    func decode_duplicates_areRemovedKeepingOrder() throws {
+        let suggestions = try decode("""
+        {"tags":[2,1,2],"suggested_tags":["Tax","Warranty","Tax"],"correspondents":[3,3],\
+        "suggested_correspondents":["IKEAs","IKEAs"],"document_types":[4,4],"suggested_document_types":["A","A"],\
+        "storage_paths":[5,5],"suggested_storage_paths":["B","B"],"dates":["2024-03-01","2024-03-01"]}
+        """)
+
+        #expect(suggestions.tags == [2, 1])
+        #expect(suggestions.suggestedTags == ["Tax", "Warranty"])
+        #expect(suggestions.correspondents == [3])
+        #expect(suggestions.suggestedCorrespondents == ["IKEAs"])
+        #expect(suggestions.documentTypes == [4])
+        #expect(suggestions.suggestedDocumentTypes == ["A"])
+        #expect(suggestions.storagePaths == [5])
+        #expect(suggestions.suggestedStoragePaths == ["B"])
+        #expect(suggestions.dates == [try createdDate("2024-03-01")])
+    }
+
     @Test(arguments: [
         DocumentAISuggestionsError.notEnabled,
         .forbidden,

@@ -38,6 +38,8 @@ private extension GetDocumentAISuggestionsUseCase {
             default:
                 throw DocumentAISuggestionsError.failed
             }
+        } catch let error as URLError where error.code == .timedOut {
+            throw DocumentAISuggestionsError.timedOut
         }
     }
 }

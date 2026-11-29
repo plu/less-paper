@@ -62,6 +62,10 @@ public struct DocumentAISuggestionsReducer: Sendable {
 
         var loadError: String?
 
+        // The suggested name whose create row opened the form now on screen. The form is only
+        // pre-filled, so the object may be saved under another name; this is the row to remove.
+        var pendingCreateName: String?
+
         // Stored rather than computed from `server`, as in DocumentSheetReducer.State: constructing
         // one reads two files and arms two file watchers.
         var permissions: ServerPermissions
@@ -152,25 +156,33 @@ public struct DocumentAISuggestionsReducer: Sendable {
                 state.destination = nil
                 state.input.correspondent = correspondent
                 state.suggestions?.correspondents.append(correspondent.id)
-                state.suggestions?.suggestedCorrespondents.removeAll { $0.matches(correspondent.name) }
+                let pending = state.pendingCreateName
+                state.suggestions?.suggestedCorrespondents.removeAll { $0.matches(correspondent.name) || $0 == pending }
+                state.pendingCreateName = nil
                 return .inputChanged(state)
             case let .destination(.presented(.documentTypeForm(.delegate(.documentTypeSaved(documentType))))):
                 state.destination = nil
                 state.input.documentType = documentType
                 state.suggestions?.documentTypes.append(documentType.id)
-                state.suggestions?.suggestedDocumentTypes.removeAll { $0.matches(documentType.name) }
+                let pending = state.pendingCreateName
+                state.suggestions?.suggestedDocumentTypes.removeAll { $0.matches(documentType.name) || $0 == pending }
+                state.pendingCreateName = nil
                 return .inputChanged(state)
             case let .destination(.presented(.storagePathForm(.delegate(.storagePathSaved(storagePath))))):
                 state.destination = nil
                 state.input.storagePath = storagePath
                 state.suggestions?.storagePaths.append(storagePath.id)
-                state.suggestions?.suggestedStoragePaths.removeAll { $0.matches(storagePath.name) }
+                let pending = state.pendingCreateName
+                state.suggestions?.suggestedStoragePaths.removeAll { $0.matches(storagePath.name) || $0 == pending }
+                state.pendingCreateName = nil
                 return .inputChanged(state)
             case let .destination(.presented(.tagForm(.delegate(.tagSaved(tag))))):
                 state.destination = nil
                 state.input.tags.insert(tag)
                 state.suggestions?.tags.append(tag.id)
-                state.suggestions?.suggestedTags.removeAll { $0.matches(tag.name) }
+                let pending = state.pendingCreateName
+                state.suggestions?.suggestedTags.removeAll { $0.matches(tag.name) || $0 == pending }
+                state.pendingCreateName = nil
                 return .inputChanged(state)
             case let .suggestionsResult(result):
                 state.isLoading = false
@@ -197,15 +209,19 @@ public struct DocumentAISuggestionsReducer: Sendable {
                     state.input.correspondent = correspondent
                     return .inputChanged(state)
                 case let .createCorrespondentTapped(name):
+                    state.pendingCreateName = name
                     state.destination = .correspondentForm(CorrespondentFormReducer.State(name: name, server: state.server))
                     return .none
                 case let .createDocumentTypeTapped(name):
+                    state.pendingCreateName = name
                     state.destination = .documentTypeForm(DocumentTypeFormReducer.State(name: name, server: state.server))
                     return .none
                 case let .createStoragePathTapped(name):
+                    state.pendingCreateName = name
                     state.destination = .storagePathForm(StoragePathFormReducer.State(name: name, server: state.server))
                     return .none
                 case let .createTagTapped(name):
+                    state.pendingCreateName = name
                     state.destination = .tagForm(TagFormReducer.State(name: name, server: state.server))
                     return .none
                 case let .dateTapped(date):

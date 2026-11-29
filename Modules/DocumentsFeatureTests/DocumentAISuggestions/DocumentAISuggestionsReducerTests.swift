@@ -313,6 +313,7 @@ struct DocumentAISuggestionsReducerTests {
         let store = loadedStore(suggestions: .testValue(suggestedCorrespondents: ["IKEAs"]))
 
         await store.send(.view(.createCorrespondentTapped("IKEAs"))) {
+            $0.pendingCreateName = "IKEAs"
             $0.destination = .correspondentForm(CorrespondentFormReducer.State(name: "IKEAs", server: .testValue()))
         }
     }
@@ -322,6 +323,7 @@ struct DocumentAISuggestionsReducerTests {
         let store = loadedStore(suggestions: .testValue(suggestedDocumentTypes: ["Receipt"]))
 
         await store.send(.view(.createDocumentTypeTapped("Receipt"))) {
+            $0.pendingCreateName = "Receipt"
             $0.destination = .documentTypeForm(DocumentTypeFormReducer.State(name: "Receipt", server: .testValue()))
         }
     }
@@ -331,6 +333,7 @@ struct DocumentAISuggestionsReducerTests {
         let store = loadedStore(suggestions: .testValue(suggestedStoragePaths: ["Household"]))
 
         await store.send(.view(.createStoragePathTapped("Household"))) {
+            $0.pendingCreateName = "Household"
             $0.destination = .storagePathForm(StoragePathFormReducer.State(name: "Household", server: .testValue()))
         }
     }
@@ -340,6 +343,7 @@ struct DocumentAISuggestionsReducerTests {
         let store = loadedStore(suggestions: .testValue(suggestedTags: ["Warranty"]))
 
         await store.send(.view(.createTagTapped("Warranty"))) {
+            $0.pendingCreateName = "Warranty"
             $0.destination = .tagForm(TagFormReducer.State(name: "Warranty", server: .testValue()))
         }
     }
@@ -376,6 +380,27 @@ struct DocumentAISuggestionsReducerTests {
         await store.send(.destination(.presented(.tagForm(.delegate(.tagSaved(warranty)))))) {
             $0.destination = nil
             $0.input.tags.insert(warranty)
+            $0.suggestions?.tags = [8]
+            $0.suggestions?.suggestedTags = ["Receipt"]
+        }
+        await store.receive(\.delegate, .inputChanged(store.state.input))
+    }
+
+    // The form is pre-filled, not locked: a user who renames "Warranty" before saving still answered
+    // that suggestion, so its create row has to go.
+    @Test
+    func test_tagSaved_renamed_removesTheTappedName() async throws {
+        let renamed = ApiInterface.Tag.testValue(id: 8, name: "Guarantee")
+        let store = loadedStore(suggestions: .testValue(suggestedTags: ["Warranty", "Receipt"]))
+
+        await store.send(.view(.createTagTapped("Warranty"))) {
+            $0.pendingCreateName = "Warranty"
+            $0.destination = .tagForm(TagFormReducer.State(name: "Warranty", server: .testValue()))
+        }
+        await store.send(.destination(.presented(.tagForm(.delegate(.tagSaved(renamed)))))) {
+            $0.destination = nil
+            $0.pendingCreateName = nil
+            $0.input.tags.insert(renamed)
             $0.suggestions?.tags = [8]
             $0.suggestions?.suggestedTags = ["Receipt"]
         }
