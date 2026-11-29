@@ -87,7 +87,7 @@ struct DocumentAISuggestionsView: View {
 
     @ViewBuilder
     private func groups(suggestions: DocumentAISuggestions) -> some View {
-        VStack(alignment: .leading, spacing: .x4) {
+        VStack(alignment: .leading, spacing: .x5) {
             if let title = suggestions.title {
                 group(.title) {
                     choiceRow(isSelected: store.input.title == title, action: .titleTapped) {
@@ -158,7 +158,6 @@ struct DocumentAISuggestionsView: View {
                 group(.tags) {
                     ForEach(store.tagSuggestions) { tag in
                         choiceRow(
-                            isCheckbox: true,
                             isSelected: store.input.tags.contains(tag),
                             action: .tagTapped(tag.id)
                         ) {
@@ -184,17 +183,17 @@ struct DocumentAISuggestionsView: View {
         _ title: LocalizedStringResource,
         @ViewBuilder rows: () -> some View
     ) -> some View {
-        VStack(alignment: .leading, spacing: .x0) {
+        VStack(alignment: .leading, spacing: .x3) {
             Text(title)
                 .fontWeight(.semibold)
                 .padding(.horizontal)
                 .accessibilityAddTraits(.isHeader)
 
-            VStack(alignment: .leading, spacing: .x3) {
+            VStack(alignment: .leading, spacing: .x4) {
                 rows()
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding()
+            .padding(.x4)
             .background(
                 RoundedRectangle(cornerRadius: Constants.cornerRadius)
                     .foregroundStyle(Color.m3SurfaceContainerLow)
@@ -202,8 +201,9 @@ struct DocumentAISuggestionsView: View {
         }
     }
 
+    // The row the edit form's pickers use (SingleSelectOptions, MultiSelectOptions): a leading
+    // circle that fills with a checkmark when selected, the same for tags as for everything else.
     private func choiceRow(
-        isCheckbox: Bool = false,
         isSelected: Bool,
         action: DocumentAISuggestionsReducer.Action.View,
         @ViewBuilder label: () -> some View
@@ -211,20 +211,24 @@ struct DocumentAISuggestionsView: View {
         Button {
             send(action)
         } label: {
-            HStack(spacing: .x3) {
-                label()
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: symbol(isCheckbox: isCheckbox, isSelected: isSelected))
-                    .foregroundStyle(isSelected ? Color.m3Primary : Color.m3OnSurfaceVariant)
+            HStack(spacing: .x4) {
+                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                    .font(.title2)
+                    .fontWeight(.medium)
+                    .foregroundStyle(Color.m3OnSurfaceVariant)
                     .accessibilityHidden(true)
+                label()
+                    .font(.body)
+                    .foregroundStyle(Color.m3OnSurface)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .foregroundStyle(Color.m3OnSurface)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
+    // Same geometry as choiceRow, so the plus lines up under the circles above it.
     private func createRow(
         name: String,
         action: DocumentAISuggestionsReducer.Action.View
@@ -232,21 +236,19 @@ struct DocumentAISuggestionsView: View {
         Button {
             send(action)
         } label: {
-            Label(String(localized: .createSuggestion(name)), systemImage: "plus")
-                .foregroundStyle(Color.m3Primary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle())
+            HStack(spacing: .x4) {
+                Image(systemName: "plus.circle")
+                    .font(.title2)
+                    .fontWeight(.medium)
+                    .accessibilityHidden(true)
+                Text(.createSuggestion(name))
+                    .font(.body)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .foregroundStyle(Color.m3Primary)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-    }
-
-    private func symbol(isCheckbox: Bool, isSelected: Bool) -> String {
-        switch (isCheckbox, isSelected) {
-        case (true, true): "checkmark.square.fill"
-        case (true, false): "square"
-        case (false, true): "largecircle.fill.circle"
-        case (false, false): "circle"
-        }
     }
 }
 
