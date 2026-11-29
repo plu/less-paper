@@ -42,6 +42,7 @@ public struct CorrespondentFormReducer: Sendable {
 
         public init(
             correspondent: Correspondent? = nil,
+            name: String? = nil,
             server: Server
         ) {
             self.correspondentId = correspondent?.id
@@ -51,6 +52,10 @@ public struct CorrespondentFormReducer: Sendable {
             )
             self.server = server
             input = CorrespondentFormInput(correspondent: correspondent)
+            // Only a new object takes the suggested name; an existing one keeps its own.
+            if correspondent == nil, let name {
+                input.name.value = name
+            }
         }
 
         var section = CorrespondentFormSection.form

@@ -43,6 +43,7 @@ public struct DocumentTypeFormReducer: Sendable {
 
         public init(
             documentType: DocumentType? = nil,
+            name: String? = nil,
             server: Server
         ) {
             self.documentTypeId = documentType?.id
@@ -52,6 +53,10 @@ public struct DocumentTypeFormReducer: Sendable {
             )
             self.server = server
             input = DocumentTypeFormInput(documentType: documentType)
+            // Only a new object takes the suggested name; an existing one keeps its own.
+            if documentType == nil, let name {
+                input.name.value = name
+            }
         }
 
         var section = DocumentTypeFormSection.form
