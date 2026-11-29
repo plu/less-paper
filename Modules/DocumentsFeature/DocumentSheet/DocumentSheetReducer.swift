@@ -35,6 +35,7 @@ public struct DocumentSheetReducer: Sendable {
 
         public enum View {
             case addCustomFieldTapped(CustomField.Id)
+            case aiSuggestionsButtonTapped
             case createCorrespondentButtonTapped
             case createCustomFieldButtonTapped
             case createDocumentTypeButtonTapped
@@ -56,6 +57,7 @@ public struct DocumentSheetReducer: Sendable {
     // of this file, which every Destination in this codebase carries.
     @Reducer
     public enum Destination {
+        case aiSuggestions(DocumentAISuggestionsReducer)
         case correspondentForm(CorrespondentFormReducer)
         case customFieldForm(CustomFieldFormReducer)
         case documentDetail(DocumentDetailReducer)
@@ -192,6 +194,12 @@ public struct DocumentSheetReducer: Sendable {
 
         var canEdit: Bool { permissions.can(.changeDocument) }
 
+        // Unknown counts as disabled here, unlike the audit log: a server that does not send
+        // ai_enabled predates the endpoint. Details only, since the suggestions edit its fields.
+        var canRequestAISuggestions: Bool {
+            section == .details && isEditable && permissions.aiEnabled == true
+        }
+
         var canViewHistory: Bool { permissions.canViewHistory(of: document) }
 
         var canCreateTag: Bool { permissions.can(.addTag) }
@@ -291,6 +299,9 @@ public struct DocumentSheetReducer: Sendable {
             case let .destination(.presented(.documentDetail(.delegate(.deleteDocument(id))))):
                 state.destination = nil
                 return .runDeleteDocument(id: id, server: state.server)
+            case let .destination(.presented(.aiSuggestions(.delegate(.inputChanged(input))))):
+                state.input = input
+                return .none
             case let .destination(.presented(.correspondentForm(.delegate(.correspondentSaved(correspondent))))):
                 state.destination = nil
                 state.input.correspondent = correspondent
@@ -379,6 +390,16 @@ public struct DocumentSheetReducer: Sendable {
                     state.input.customFields.append(
                         DocumentFormCustomField(id: id, value: .empty(field: field))
                     )
+                    return .none
+                case .aiSuggestionsButtonTapped:
+                    guard state.canRequestAISuggestions else {
+                        return .none
+                    }
+                    state.destination = .aiSuggestions(DocumentAISuggestionsReducer.State(
+                        documentId: state.document.id,
+                        input: state.input,
+                        server: state.server
+                    ))
                     return .none
                 case .createCorrespondentButtonTapped:
                     state.destination = .correspondentForm(CorrespondentFormReducer.State(server: state.server))
@@ -477,6 +498,7 @@ private extension DocumentSheetReducer.Action.View {
     var isWrite: Bool {
         switch self {
         case .addCustomFieldTapped,
+             .aiSuggestionsButtonTapped,
              .createCorrespondentButtonTapped,
              .createCustomFieldButtonTapped,
              .createDocumentTypeButtonTapped,

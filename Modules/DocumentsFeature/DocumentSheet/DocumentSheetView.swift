@@ -117,9 +117,28 @@ struct DocumentSheetView: View {
                 }
             },
             right: {
-                sectionMenu()
+                HStack(spacing: .x0) {
+                    if store.canRequestAISuggestions {
+                        Button {
+                            send(.aiSuggestionsButtonTapped)
+                        } label: {
+                            Image(systemName: "sparkles")
+                                .sheetHeaderTapTarget()
+                                .accessibilityLabel(.aiSuggestions)
+                        }
+                    }
+                    sectionMenu()
+                }
             }
         )
+        .sheet(
+            item: $store.scope(
+                state: \.destination?.aiSuggestions,
+                action: \.destination.aiSuggestions
+            )
+        ) { store in
+            DocumentAISuggestionsView(store: store)
+        }
     }
 
     @ViewBuilder

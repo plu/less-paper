@@ -30,6 +30,27 @@ struct DocumentSheetViewTests {
         )
     }
 
+    // The sparkles button sits left of the section menu, and only when the server has AI enabled:
+    // testSnapshot above is the same sheet without it.
+    @Test
+    func testSnapshot_aiEnabled() async throws {
+        @Shared(.aiEnabled(Server.testValue())) var aiEnabled: Bool?
+        $aiEnabled.withLock { $0 = true }
+
+        assertSnapshot(
+            of: DocumentSheetView(
+                store: Store(
+                    initialState: DocumentSheetReducer.State.testValue(),
+                    reducer: {
+                        DocumentSheetReducer()
+                    }
+                )
+            ),
+            as: .image(layout: .device(config: .iPhone12)),
+            named: "aiEnabled"
+        )
+    }
+
     // The pickers sit in the rendered body, so unlike toolbar chrome this image genuinely
     // discriminates. Seeded explicitly: a nil cache fails open and would render every field,
     // making a "gated" reference identical to the ungated one.
