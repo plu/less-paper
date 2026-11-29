@@ -6,6 +6,7 @@ import ComposableArchitecture
 import Foundation
 import SwiftSharing
 import Testing
+import TagsFeature
 import TestSupport
 
 @MainActor
@@ -718,6 +719,34 @@ struct DocumentSheetReducerTests {
 
         #expect(DocumentSheetReducer.State.testValue(section: .details).canRequestAISuggestions)
         #expect(!DocumentSheetReducer.State.testValue(section: .notes).canRequestAISuggestions)
+    }
+
+    // The whole path a created tag takes: the tag form's save effect, the AI sheet, then back here.
+    @Test
+    func test_aiSuggestions_createdTag_reachesTheSheetInput() async throws {
+        seedAI(enabled: true)
+        let created = ApiInterface.Tag.testValue(id: 99, name: "Created")
+        var state = DocumentSheetReducer.State.testValue()
+        var ai = DocumentAISuggestionsReducer.State(
+            documentId: state.document.id,
+            input: state.input,
+            server: state.server
+        )
+        ai.suggestions = .testValue(suggestedTags: ["Created"])
+        ai.pendingCreateName = "Created"
+        ai.destination = .tagForm(TagFormReducer.State(name: "Created", server: state.server))
+        state.destination = .aiSuggestions(ai)
+        let store = TestStore(initialState: state) {
+            DocumentSheetReducer()
+        } withDependencies: {
+            $0.saveTag.execute = { _, _, _ in created }
+        }
+        store.exhaustivity = .off
+
+        await store.send(.destination(.presented(.aiSuggestions(.destination(.presented(.tagForm(.view(.saveButtonTapped))))))))
+        await store.skipReceivedActions()
+
+        #expect(store.state.input.tags.contains(created))
     }
 
     private func seedAI(enabled: Bool?) {

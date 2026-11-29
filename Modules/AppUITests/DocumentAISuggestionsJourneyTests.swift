@@ -49,7 +49,7 @@ final class DocumentAISuggestionsJourneyTests: UITestCase {
 
         XCTAssertTrue(
             tagsField(contains: tagName ?? ""),
-            "The tags field does not show the applied tag: \(String(describing: app.buttons["Tags"].firstMatch.value))"
+            "The tags field does not show the applied tag: \(tagsFieldsDescription)"
         )
 
         app.buttons["Save"].firstMatch.tap()
@@ -63,14 +63,17 @@ final class DocumentAISuggestionsJourneyTests: UITestCase {
     }
 
     // The field is one accessibility element whose value lists its tags, so the capsules inside it
-    // are not static texts of their own.
+    // are not static texts of their own. It is not a Button: a small caption button labelled "Tags"
+    // sits inside it with no value, and querying buttons finds that one or the field by chance.
     private func tagsField(contains name: String) -> Bool {
-        let field = app.buttons["Tags"].firstMatch
-        let predicate = NSPredicate(format: "value CONTAINS %@", name)
-        return XCTWaiter().wait(
-            for: [XCTNSPredicateExpectation(predicate: predicate, object: field)],
-            timeout: timeout
-        ) == .completed
+        let predicate = NSPredicate(format: "label == 'Tags' AND value CONTAINS %@", name)
+        return app.descendants(matching: .any).matching(predicate).firstMatch.waitForExistence(timeout: timeout)
+    }
+
+    private var tagsFieldsDescription: String {
+        app.descendants(matching: .any).matching(identifier: "Tags").allElementsBoundByIndex
+            .map { "\($0.elementType.rawValue): \(String(describing: $0.value))" }
+            .joined(separator: "; ")
     }
 
     override func tearDown() async throws {
