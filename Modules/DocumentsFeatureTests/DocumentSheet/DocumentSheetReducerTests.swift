@@ -5,8 +5,8 @@ import Components
 import ComposableArchitecture
 import Foundation
 import SwiftSharing
-import Testing
 import TagsFeature
+import Testing
 import TestSupport
 
 @MainActor

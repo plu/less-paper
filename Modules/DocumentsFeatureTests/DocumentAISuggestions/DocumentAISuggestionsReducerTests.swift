@@ -8,9 +8,9 @@ import DocumentTypesFeature
 import Foundation
 import StoragePathsFeature
 import SwiftSharing
+import TagsFeature
 import Testing
 import TestSupport
-import TagsFeature
 
 @MainActor
 @Suite(
