@@ -40,7 +40,12 @@ final class DocumentAISuggestionsJourneyTests: UITestCase {
         XCTAssertTrue(created.waitForExistence(timeout: timeout), "The created tag did not appear among the suggestions")
         XCTAssertTrue(created.isSelected, "The created tag was not applied")
 
-        app.buttons["Close"].firstMatch.tap()
+        // Both sheets have a Close, and firstMatch may pick the Details one underneath, which
+        // cannot be hit - leaving the suggestions open. Only the frontmost sheet's is hittable.
+        let close = app.buttons.matching(identifier: "Close").allElementsBoundByIndex.first { $0.isHittable }
+        XCTAssertNotNil(close, "The suggestions sheet has no hittable Close button")
+        close?.tap()
+        XCTAssertTrue(sparkles.waitUntilHittable(timeout: timeout), "The suggestions sheet did not close")
 
         XCTAssertTrue(
             tagsField(contains: tagName ?? ""),
