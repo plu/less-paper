@@ -190,7 +190,14 @@ public struct DocumentAISuggestionsReducer: Sendable {
                 case let .failure(error):
                     state.loadError = error.localizedDescription
                     return .toast(error)
-                case let .success(suggestions):
+                case var .success(suggestions):
+                    // paperless matches the model's names to existing objects once, then caches that
+                    // answer per document. An object created since - from this sheet, last time it
+                    // was open - would still come back as a name to create, so it is matched here.
+                    suggestions.suggestedCorrespondents.moveExisting(into: &suggestions.correspondents, from: state.correspondents)
+                    suggestions.suggestedDocumentTypes.moveExisting(into: &suggestions.documentTypes, from: state.documentTypes)
+                    suggestions.suggestedStoragePaths.moveExisting(into: &suggestions.storagePaths, from: state.storagePaths)
+                    suggestions.suggestedTags.moveExisting(into: &suggestions.tags, from: state.tags)
                     state.loadError = nil
                     state.suggestions = suggestions
                     return .none
@@ -286,6 +293,35 @@ private extension String {
     // paperless may change a name's case on save, so the suggested name is matched loosely.
     func matches(_ name: String) -> Bool {
         compare(name, options: .caseInsensitive) == .orderedSame
+    }
+}
+
+private protocol Named: Identifiable {
+    var name: String { get }
+}
+
+extension Correspondent: Named {}
+extension DocumentType: Named {}
+extension StoragePath: Named {}
+extension Tag: Named {}
+
+private extension [String] {
+
+    // Drops every name an existing object already carries and lists that object's id instead,
+    // after the ones the response held, as saving a created object does.
+    mutating func moveExisting<Item: Named>(
+        into ids: inout [Item.ID],
+        from items: IdentifiedArrayOf<Item>
+    ) {
+        removeAll { name in
+            guard let item = items.first(where: { name.matches($0.name) }) else {
+                return false
+            }
+            if !ids.contains(item.id) {
+                ids.append(item.id)
+            }
+            return true
+        }
     }
 }
 

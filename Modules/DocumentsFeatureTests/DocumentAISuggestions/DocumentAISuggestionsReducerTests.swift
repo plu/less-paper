@@ -44,6 +44,51 @@ struct DocumentAISuggestionsReducerTests {
         #expect(documentIdReceived.value == 42)
     }
 
+    // paperless caches its answer per document with the names already matched, so an object created
+    // from this sheet last time it was open still comes back as a name to create.
+    @Test
+    func test_onAppear_namesThatExistNow_becomeExisting() async throws {
+        let server = Server.testValue()
+        @Shared(.correspondents(server)) var cachedCorrespondents
+        @Shared(.documentTypes(server)) var cachedDocumentTypes
+        @Shared(.storagePaths(server)) var cachedStoragePaths
+        @Shared(.tags(server)) var cachedTags
+        $cachedCorrespondents.withLock { $0 = [.testValue(id: 1, name: "IKEA"), .testValue(id: 7, name: "IKEAs")] }
+        $cachedDocumentTypes.withLock { $0 = [.testValue(id: 9, name: "Receipt")] }
+        $cachedStoragePaths.withLock { $0 = [.testValue(id: 10, name: "Household")] }
+        $cachedTags.withLock { $0 = [.testValue(id: 8, name: "warranty")] }
+
+        let store = TestStore(initialState: DocumentAISuggestionsReducer.State.testValue(server: server)) {
+            DocumentAISuggestionsReducer()
+        } withDependencies: {
+            $0.getDocumentAISuggestions.execute = { _, _ in
+                .testValue(
+                    correspondents: [1],
+                    suggestedCorrespondents: ["IKEAs", "Tonies"],
+                    suggestedDocumentTypes: ["Receipt"],
+                    storagePaths: [10],
+                    suggestedStoragePaths: ["Household"],
+                    suggestedTags: ["Warranty", "Audio"]
+                )
+            }
+        }
+
+        await store.send(.view(.onAppear)) {
+            $0.isLoading = true
+        }
+        await store.receive(\.suggestionsResult) {
+            $0.isLoading = false
+            $0.suggestions = .testValue(
+                correspondents: [1, 7],
+                suggestedCorrespondents: ["Tonies"],
+                documentTypes: [9],
+                storagePaths: [10],
+                tags: [8],
+                suggestedTags: ["Audio"]
+            )
+        }
+    }
+
     @Test
     func test_onAppear_alreadyLoaded_doesNotRefetch() async throws {
         let store = TestStore(initialState: DocumentAISuggestionsReducer.State.testValue(
