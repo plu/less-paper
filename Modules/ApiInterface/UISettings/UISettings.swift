@@ -104,6 +104,12 @@ public extension UISettings.Settings {
     var auditLogEnabled: Bool? {
         raw["auditlog_enabled"]?.boolValue
     }
+
+    // nil when the key is absent, which - unlike auditLogEnabled - callers must read as disabled:
+    // only a server new enough to have the ai_suggestions endpoint sends the key at all.
+    var aiEnabled: Bool? {
+        raw["ai_enabled"]?.boolValue
+    }
 }
 
 public extension UISettings.Settings {
@@ -139,12 +145,16 @@ public extension UISettings.Settings {
     static func testValue(
         savedViews: UISettings.Settings.SavedViews? = nil,
         version: String = "2.18.4",
-        auditLogEnabled: Bool? = nil
+        auditLogEnabled: Bool? = nil,
+        aiEnabled: Bool? = nil
     ) -> Self {
         var settings = Self(raw: ["version": .string(version)])
 
         if let auditLogEnabled {
             settings.raw["auditlog_enabled"] = .bool(auditLogEnabled)
+        }
+        if let aiEnabled {
+            settings.raw["ai_enabled"] = .bool(aiEnabled)
         }
         settings.savedViews = savedViews
         return settings

@@ -24,6 +24,9 @@ private extension GetCurrentUserUseCase {
         @Shared(.auditLogEnabled(server))
         var auditLogEnabled: Bool?
 
+        @Shared(.aiEnabled(server))
+        var aiEnabled: Bool?
+
         @Dependency(\.uiSettingsRepository)
         var uiSettingsRepository
 
@@ -38,6 +41,7 @@ private extension GetCurrentUserUseCase {
         $cache.withLock { $0 = uiSettings.user }
         $permissions.withLock { $0 = uiSettings.permissions }
         $auditLogEnabled.withLock { $0 = uiSettings.settings.auditLogEnabled }
+        $aiEnabled.withLock { $0 = uiSettings.settings.aiEnabled }
 
         return uiSettings.user
     }

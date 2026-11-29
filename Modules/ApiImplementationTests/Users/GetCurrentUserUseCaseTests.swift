@@ -84,6 +84,43 @@ struct GetCurrentUserUseCaseTests {
         }
     }
 
+    @Test
+    func execute_cachesAIEnabled() async throws {
+        let server = Server.testValue()
+
+        try await withDependencies {
+            $0.uiSettingsRepository.getUISettings = { _, _ in
+                .testValue(settings: .testValue(aiEnabled: true))
+            }
+        } operation: {
+            _ = try await GetCurrentUserUseCase.liveValue.execute(server)
+
+            @Shared(.aiEnabled(server))
+            var aiEnabled: Bool?
+
+            #expect(aiEnabled == true)
+        }
+    }
+
+    @Test
+    func execute_absentAIEnabled_cachesNil() async throws {
+        let server = Server.testValue()
+
+        @Shared(.aiEnabled(server))
+        var aiEnabled: Bool?
+        $aiEnabled.withLock { $0 = true }
+
+        try await withDependencies {
+            $0.uiSettingsRepository.getUISettings = { _, _ in
+                .testValue(settings: .testValue())
+            }
+        } operation: {
+            _ = try await GetCurrentUserUseCase.liveValue.execute(server)
+
+            #expect(aiEnabled == nil)
+        }
+    }
+
     @Shared(.currentUser(.testValue()))
     private var cache: User?
 }
