@@ -503,6 +503,47 @@ struct ApiClientDelegateTests {
 
         #expect(result == false)
     }
+
+    // paperless answers some 4xx with plain text - ai_suggestions' 400 "AI is required for this
+    // feature" and its 403 "Insufficient permissions" among them.
+    @Test
+    func validateResponse_plainText400_throwsStatusCode() {
+        let error = #expect(throws: APIError.self) {
+            try validate(statusCode: 400, body: "AI is required for this feature")
+        }
+        guard case .unacceptableStatusCode(400) = error else {
+            Issue.record("expected unacceptableStatusCode(400), got \(String(describing: error))")
+            return
+        }
+    }
+
+    @Test
+    func validateResponse_plainText403_throwsStatusCode() {
+        let error = #expect(throws: APIError.self) {
+            try validate(statusCode: 403, body: "Insufficient permissions")
+        }
+        guard case .unacceptableStatusCode(403) = error else {
+            Issue.record("expected unacceptableStatusCode(403), got \(String(describing: error))")
+            return
+        }
+    }
+
+    @Test
+    func validateResponse_json400_stillThrowsApiError() {
+        #expect(throws: ApiError(errors: ["Not found."])) {
+            try validate(statusCode: 400, body: #"{"detail":"Not found."}"#)
+        }
+    }
+
+    private func validate(statusCode: Int, body: String) throws {
+        let server = Server.testValue()
+        try ApiClientDelegate(server: server).client(
+            APIClient(baseURL: server.url),
+            validateResponse: .testValue(server: server, statusCode: statusCode, headers: [:]),
+            data: Data(body.utf8),
+            task: URLSession.shared.dataTask(with: server.url)
+        )
+    }
 }
 
 private extension HTTPURLResponse {
