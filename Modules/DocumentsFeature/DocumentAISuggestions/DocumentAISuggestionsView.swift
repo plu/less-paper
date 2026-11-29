@@ -189,7 +189,8 @@ struct DocumentAISuggestionsView: View {
                 .padding(.horizontal)
                 .accessibilityAddTraits(.isHeader)
 
-            VStack(alignment: .leading, spacing: .x4) {
+            // The pickers' rows sit 24pt apart - their list insets are 16 above and 8 below.
+            VStack(alignment: .leading, spacing: .x4 + .x3) {
                 rows()
             }
             .frame(maxWidth: .infinity, alignment: .leading)
