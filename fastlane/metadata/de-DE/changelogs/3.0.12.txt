@@ -1,0 +1,8 @@
+Lass dir die Angaben zu einem Dokument von der KI deines Servers vorschlagen, und melde dich über weitere Single-Sign-on-Proxys an.
+
+• KI-Vorschläge: Ist auf deinem Paperless-Server KI aktiviert, fragt ein neuer Funkel-Button in den Details eines Dokuments nach Titel, Ausstellungsdatum, Korrespondent, Dokumenttyp, Speicherpfad und Tags. Tippe auf einen Vorschlag, um ihn ins Formular zu übernehmen – gespeichert wird erst mit „Speichern“, und „Verwerfen“ macht ihn rückgängig. Einen vorgeschlagenen Korrespondenten, Typ, Pfad oder Tag, den es noch nicht gibt, kannst du direkt dort anlegen. Der Button erscheint nur, wenn dein Konto das Dokument bearbeiten darf.
+• Wer einen Server hinter einem Reverse-Proxy hinzufügt, der die Anmeldung übernimmt (Remote User), wird nicht mehr nach Benutzername und Passwort gefragt, die Paperless gar nicht nutzt – beide sind jetzt optional.
+• Behoben: Die Anmeldung über Apache mit mod_auth_openidc endete auf einer Fehlerseite statt beim Login.
+• Behoben: Wurde ein Anmeldefenster weggewischt, antwortete die App auf jede Anfrage mit „Anmeldung erforderlich“, bis sie neu gestartet wurde.
+
+Wenn dir etwas auffällt, melde es bitte unter https://github.com/plu/less-paper/issues – so lässt es sich am schnellsten beheben.
