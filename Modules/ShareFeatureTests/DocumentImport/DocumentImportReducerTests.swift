@@ -76,7 +76,11 @@ struct DocumentImportReducerTests {
         }
 
         await store.send(.binding(.set(\.photosPickerSelection, [item])))
+        await store.receive(\.binding) {
+            $0.isConvertingPhotos = true
+        }
         await store.receive(\.photosConverted) {
+            $0.isConvertingPhotos = false
             $0.destination = .shareExtension(
                 ShareExtensionReducer.State(
                     input: .files(converted)
@@ -108,7 +112,11 @@ struct DocumentImportReducerTests {
         }
 
         await store.send(.binding(.set(\.photosPickerSelection, items)))
+        await store.receive(\.binding) {
+            $0.isConvertingPhotos = true
+        }
         await store.receive(\.photosConverted) {
+            $0.isConvertingPhotos = false
             $0.destination = .shareExtension(
                 ShareExtensionReducer.State(
                     input: .files(converted)
@@ -130,7 +138,12 @@ struct DocumentImportReducerTests {
         }
 
         await store.send(.binding(.set(\.photosPickerSelection, [PhotosPickerItem(itemIdentifier: "a")])))
-        await store.receive(\.photosConverted)
+        await store.receive(\.binding) {
+            $0.isConvertingPhotos = true
+        }
+        await store.receive(\.photosConverted) {
+            $0.isConvertingPhotos = false
+        }
     }
 
     @Test
@@ -148,7 +161,12 @@ struct DocumentImportReducerTests {
         }
 
         await store.send(.binding(.set(\.photosPickerSelection, [PhotosPickerItem(itemIdentifier: "a")])))
-        await store.receive(\.photosConverted)
+        await store.receive(\.binding) {
+            $0.isConvertingPhotos = true
+        }
+        await store.receive(\.photosConverted) {
+            $0.isConvertingPhotos = false
+        }
         await store.finish()
 
         #expect(store.state.destination == nil)

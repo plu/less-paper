@@ -36,6 +36,8 @@ public struct DocumentImportReducer {
 
         public var isPresentingFileImporter = false
 
+        public var isConvertingPhotos = false
+
         public var isPresentingPhotosPicker = false
 
         public var photosPickerSelection: [PhotosPickerItem] = []
@@ -61,8 +63,10 @@ public struct DocumentImportReducer {
                 state.photosPickerSelection = []
                 return .runConvertPhotos(items)
             case let .photosConverted(.failure(error)):
+                state.isConvertingPhotos = false
                 return .toast(error)
             case let .photosConverted(.success(files)):
+                state.isConvertingPhotos = false
                 guard !files.isEmpty else {
                     return .none
                 }
@@ -119,6 +123,8 @@ private extension Effect where Action == DocumentImportReducer.Action {
 
         return .run { send in
             let combine = items.count > 1 ? await presentCombine(items.count) : false
+            // Set only once the question is answered, so the spinner never sits under the popup.
+            await send(.set(\.isConvertingPhotos, true))
             do {
                 try await send(.photosConverted(.success(photosToPDF(items, combine))))
             } catch {

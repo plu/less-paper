@@ -314,6 +314,23 @@
         }
       }
     },
+    "photosPreparing": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotos werden vorbereitet…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparing photos…"
+          }
+        }
+      }
+    },
     "rememberPassword": {
       "extractionState": "manual",
       "localizations": {
