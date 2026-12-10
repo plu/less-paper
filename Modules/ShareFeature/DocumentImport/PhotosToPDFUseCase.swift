@@ -43,7 +43,7 @@ private extension PhotosToPDFUseCase {
     ) async throws -> [URL] {
         // Held as compressed JPEGs, a few hundred kilobytes a page, so a combined document can be
         // written in one pass without decoded photos piling up.
-        var pages: [(name: String, page: PhotoScanner.Page)] = []
+        var pages: [(name: String, page: PhotoPage)] = []
         for item in items {
             guard let photo = try await item.loadTransferable(type: PickedPhoto.self) else {
                 continue
@@ -52,7 +52,7 @@ private extension PhotosToPDFUseCase {
 
             // Drained per photo: Core Image's intermediate buffers are autoreleased, and would
             // otherwise all stay alive until the loop ends.
-            let page = autoreleasepool { PhotoScanner.page(fromFileAt: photo.url) }
+            let page = autoreleasepool { PhotoPage(contentsOf: photo.url) }
             if let page {
                 pages.append((photo.url.deletingPathExtension().lastPathComponent, page))
             }
@@ -68,7 +68,7 @@ private extension PhotosToPDFUseCase {
 
 extension PhotosToPDFUseCase {
 
-    static func write(_ pages: [PhotoScanner.Page], named name: String) throws -> URL {
+    static func write(_ pages: [PhotoPage], named name: String) throws -> URL {
         // A directory of its own per document: two picks from different albums can both be called
         // IMG_0001, and the file name is what the share form offers as the title.
         let directory = FileManager.default.temporaryDirectory

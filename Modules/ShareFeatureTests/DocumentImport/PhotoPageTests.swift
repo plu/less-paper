@@ -9,34 +9,30 @@ import Testing
 import UIKit
 import UniformTypeIdentifiers
 
-struct PhotoScannerTests {
+struct PhotoPageTests {
 
     @Test
-    func photoOfASheet_isCutOutStraight() throws {
+    func photoOfASheet_isKeptWholeAndShrunkTo300Dpi() throws {
         let url = try Photo.sheetOnATable()
         defer { try? FileManager.default.removeItem(at: url) }
 
-        let page = try #require(PhotoScanner.page(fromFileAt: url))
+        let page = try #require(PhotoPage(contentsOf: url))
 
-        #expect(page.isDocument)
-        // The sheet is drawn 1600 wide and 2260 tall, an A4 ratio of 1.41. Cut out of the
-        // 3000 × 4000 photo it keeps that ratio rather than the photo's 1.33.
-        let ratio = page.pixelSize.height / page.pixelSize.width
-        #expect(abs(ratio - 1.41) < 0.08)
-        #expect(max(page.pixelSize.width, page.pixelSize.height) <= PhotoScanner.maximumPixelLength)
+        // Nothing cut away: the 3000 × 4000 photo keeps its proportions, scaled to 3508 tall.
+        #expect(page.pixelSize.height == 3508)
+        #expect(abs(page.pixelSize.width - 2631) <= 1)
     }
 
     @Test
-    func photoWithoutASheet_isKeptWholeAndShrunkTo300Dpi() throws {
+    func widePhoto_isShrunkOnItsLongSide() throws {
         let url = try Photo.write(Photo.draw(width: 5000, height: 3000) { context in
             context.setFillColor(gray: 0.4, alpha: 1)
             context.fill(CGRect(x: 0, y: 0, width: 5000, height: 3000))
         })
         defer { try? FileManager.default.removeItem(at: url) }
 
-        let page = try #require(PhotoScanner.page(fromFileAt: url))
+        let page = try #require(PhotoPage(contentsOf: url))
 
-        #expect(!page.isDocument)
         // 3000 × 3508 / 5000 is 2104.8; the resize may round either way.
         #expect(page.pixelSize.width == 3508)
         #expect(abs(page.pixelSize.height - 2105) <= 1)
@@ -50,7 +46,7 @@ struct PhotoScannerTests {
         })
         defer { try? FileManager.default.removeItem(at: url) }
 
-        let page = try #require(PhotoScanner.page(fromFileAt: url))
+        let page = try #require(PhotoPage(contentsOf: url))
 
         #expect(page.pixelSize == CGSize(width: 1200, height: 900))
     }
@@ -67,14 +63,14 @@ struct PhotoScannerTests {
         )
         defer { try? FileManager.default.removeItem(at: url) }
 
-        let page = try #require(PhotoScanner.page(fromFileAt: url))
+        let page = try #require(PhotoPage(contentsOf: url))
 
         #expect(page.pixelSize.height > page.pixelSize.width)
     }
 
     @Test
     func page_isSizedLikePaper() {
-        let page = PhotoScanner.Page(jpeg: Data(), pixelSize: CGSize(width: 2480, height: 3508), isDocument: true)
+        let page = PhotoPage(jpeg: Data(), pixelSize: CGSize(width: 2480, height: 3508))
 
         #expect(page.pointSize == CGSize(width: 595, height: 842))
     }
@@ -83,7 +79,7 @@ struct PhotoScannerTests {
     func write_embedsTheJPEGAsIsAndCombinesPagesInOrder() throws {
         let url = try Photo.sheetOnATable()
         defer { try? FileManager.default.removeItem(at: url) }
-        let page = try #require(PhotoScanner.page(fromFileAt: url))
+        let page = try #require(PhotoPage(contentsOf: url))
 
         let single = try PhotosToPDFUseCase.write([page], named: "IMG_0001")
         let combined = try PhotosToPDFUseCase.write([page, page, page], named: "IMG_0001")
@@ -107,7 +103,7 @@ struct PhotoScannerTests {
 private enum Photo {
 
     // A white A4-shaped sheet, slightly skewed, with lines of dark text, on a dark wooden-ish
-    // table: what a photo of a letter on a desk looks like to Vision.
+    // table: a photo of a letter on a desk.
     static func sheetOnATable() throws -> URL {
         try write(draw(width: 3000, height: 4000) { context in
             context.setFillColor(red: 0.25, green: 0.18, blue: 0.12, alpha: 1)
