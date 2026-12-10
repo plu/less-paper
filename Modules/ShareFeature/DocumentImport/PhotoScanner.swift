@@ -25,9 +25,10 @@ enum PhotoScanner {
         }
     }
 
-    // An A4 page at 200 dpi, which is what the camera scanner produces too: sharp enough for OCR and
-    // for reading, where a full-size photo only adds megabytes.
-    static let maximumPixelLength: CGFloat = 2339
+    // An A4 page at 300 dpi, the resolution flatbed scanners default to and the one Tesseract, which
+    // paperless OCRs with, is tuned for. Only ever a cap: a photo with less detail than that keeps
+    // its own resolution, since enlarging it would add bytes and nothing to read.
+    static let maximumPixelLength: CGFloat = 3508
 
     static let compressionQuality: CGFloat = 0.7
 

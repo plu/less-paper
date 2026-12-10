@@ -12,7 +12,7 @@ import UniformTypeIdentifiers
 struct PhotoScannerTests {
 
     @Test
-    func photoOfASheet_isCutOutStraightAndShrunkToPageSize() throws {
+    func photoOfASheet_isCutOutStraight() throws {
         let url = try Photo.sheetOnATable()
         defer { try? FileManager.default.removeItem(at: url) }
 
@@ -27,19 +27,32 @@ struct PhotoScannerTests {
     }
 
     @Test
-    func photoWithoutASheet_isKeptWhole() throws {
-        let url = try Photo.write(Photo.draw(width: 3000, height: 2000) { context in
+    func photoWithoutASheet_isKeptWholeAndShrunkTo300Dpi() throws {
+        let url = try Photo.write(Photo.draw(width: 5000, height: 3000) { context in
             context.setFillColor(gray: 0.4, alpha: 1)
-            context.fill(CGRect(x: 0, y: 0, width: 3000, height: 2000))
+            context.fill(CGRect(x: 0, y: 0, width: 5000, height: 3000))
         })
         defer { try? FileManager.default.removeItem(at: url) }
 
         let page = try #require(PhotoScanner.page(fromFileAt: url))
 
         #expect(!page.isDocument)
-        // 2000 × 2339 / 3000 is 1559.3; the resize may round either way.
-        #expect(page.pixelSize.width == 2339)
-        #expect(abs(page.pixelSize.height - 1559) <= 1)
+        // 3000 × 3508 / 5000 is 2104.8; the resize may round either way.
+        #expect(page.pixelSize.width == 3508)
+        #expect(abs(page.pixelSize.height - 2105) <= 1)
+    }
+
+    @Test
+    func photoWithLessDetail_isNeverEnlarged() throws {
+        let url = try Photo.write(Photo.draw(width: 1200, height: 900) { context in
+            context.setFillColor(gray: 0.4, alpha: 1)
+            context.fill(CGRect(x: 0, y: 0, width: 1200, height: 900))
+        })
+        defer { try? FileManager.default.removeItem(at: url) }
+
+        let page = try #require(PhotoScanner.page(fromFileAt: url))
+
+        #expect(page.pixelSize == CGSize(width: 1200, height: 900))
     }
 
     @Test
@@ -61,7 +74,7 @@ struct PhotoScannerTests {
 
     @Test
     func page_isSizedLikePaper() {
-        let page = PhotoScanner.Page(jpeg: Data(), pixelSize: CGSize(width: 1654, height: 2339), isDocument: true)
+        let page = PhotoScanner.Page(jpeg: Data(), pixelSize: CGSize(width: 2480, height: 3508), isDocument: true)
 
         #expect(page.pointSize == CGSize(width: 595, height: 842))
     }
