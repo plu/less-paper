@@ -628,6 +628,18 @@ struct DocumentListReducerTests {
     }
 
     @Test
+    func test_view_photosButtonTapped() async throws {
+        let store = TestStore(initialState: DocumentListReducer.State.testValue()) {
+            DocumentListReducer()
+        }
+
+        await store.send(.view(.photosButtonTapped))
+        await store.receive(\.documentImport) {
+            $0.documentImport.isPresentingPhotosPicker = true
+        }
+    }
+
+    @Test
     func test_view_scanButtonTapped() async throws {
         let store = TestStore(initialState: DocumentListReducer.State.testValue()) {
             DocumentListReducer()

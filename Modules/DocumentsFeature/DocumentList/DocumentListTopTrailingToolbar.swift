@@ -50,6 +50,12 @@ private struct DocumentListTopTrailingToolbar: ViewModifier {
                 } label: {
                     Label(.import, systemImage: "doc.badge.plus")
                 }
+
+                Button {
+                    send(.photosButtonTapped)
+                } label: {
+                    Label(.photos, systemImage: "photo.on.rectangle")
+                }
             }
 
             if store.canScan {

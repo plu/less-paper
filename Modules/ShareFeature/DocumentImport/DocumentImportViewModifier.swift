@@ -1,4 +1,5 @@
 import ComposableArchitecture
+import PhotosUI
 import SwiftUI
 
 @ViewAction(for: DocumentImportReducer.self)
@@ -14,6 +15,12 @@ struct DocumentImportViewModifier: ViewModifier {
                 onCompletion: {
                     send(.fileImporterResult($0))
                 }
+            )
+            .photosPicker(
+                isPresented: $store.isPresentingPhotosPicker,
+                selection: $store.photosPickerSelection,
+                matching: .images,
+                preferredItemEncoding: .current
             )
             .fullScreenCover(
                 isPresented: $store.isPresentingDocumentScanner

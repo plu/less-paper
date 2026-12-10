@@ -3,6 +3,8 @@
 import Components
 import ComposableArchitecture
 import Foundation
+import PhotosUI
+import SwiftUI
 import Testing
 
 @MainActor
@@ -42,6 +44,115 @@ struct DocumentImportReducerTests {
         await store.send(.view(.scanButtonTapped)) {
             $0.isPresentingDocumentScanner = true
         }
+    }
+
+    @Test
+    func photosButtonTapped_presentsPhotosPicker() async throws {
+        let store = TestStore(initialState: DocumentImportReducer.State()) {
+            DocumentImportReducer()
+        }
+
+        await store.send(.view(.photosButtonTapped)) {
+            $0.isPresentingPhotosPicker = true
+        }
+    }
+
+    @Test
+    func onePhotoPicked_convertsItWithoutAsking() async throws {
+        let item = PhotosPickerItem(itemIdentifier: "a")
+        let converted = [URL(fileURLWithPath: "/tmp/a/IMG_0001.pdf")]
+        let received = LockIsolated<[([PhotosPickerItem], Bool)]>([])
+        let store = TestStore(initialState: DocumentImportReducer.State()) {
+            DocumentImportReducer()
+        } withDependencies: {
+            $0.photosCombine.present = { _ in
+                Issue.record("A single photo has nothing to combine")
+                return false
+            }
+            $0.photosToPDF.execute = { items, combine in
+                received.withValue { $0.append((items, combine)) }
+                return converted
+            }
+        }
+
+        await store.send(.binding(.set(\.photosPickerSelection, [item])))
+        await store.receive(\.photosConverted) {
+            $0.destination = .shareExtension(
+                ShareExtensionReducer.State(
+                    input: .files(converted)
+                )
+            )
+        }
+
+        #expect(received.value.map(\.0) == [[item]])
+        #expect(received.value.map(\.1) == [false])
+    }
+
+    @Test(arguments: [true, false])
+    func severalPhotosPicked_asksWhetherToCombineThem(combine: Bool) async throws {
+        let items = [PhotosPickerItem(itemIdentifier: "a"), PhotosPickerItem(itemIdentifier: "b")]
+        let converted = [URL(fileURLWithPath: "/tmp/a/IMG_0001.pdf")]
+        let askedWith = LockIsolated<[Int]>([])
+        let received = LockIsolated<[([PhotosPickerItem], Bool)]>([])
+        let store = TestStore(initialState: DocumentImportReducer.State()) {
+            DocumentImportReducer()
+        } withDependencies: {
+            $0.photosCombine.present = { count in
+                askedWith.withValue { $0.append(count) }
+                return combine
+            }
+            $0.photosToPDF.execute = { items, combine in
+                received.withValue { $0.append((items, combine)) }
+                return converted
+            }
+        }
+
+        await store.send(.binding(.set(\.photosPickerSelection, items)))
+        await store.receive(\.photosConverted) {
+            $0.destination = .shareExtension(
+                ShareExtensionReducer.State(
+                    input: .files(converted)
+                )
+            )
+        }
+
+        #expect(askedWith.value == [2])
+        #expect(received.value.map(\.0) == [items])
+        #expect(received.value.map(\.1) == [combine])
+    }
+
+    @Test
+    func photosPicked_nothingConverted_staysPut() async throws {
+        let store = TestStore(initialState: DocumentImportReducer.State()) {
+            DocumentImportReducer()
+        } withDependencies: {
+            $0.photosToPDF.execute = { _, _ in [] }
+        }
+
+        await store.send(.binding(.set(\.photosPickerSelection, [PhotosPickerItem(itemIdentifier: "a")])))
+        await store.receive(\.photosConverted)
+    }
+
+    @Test
+    func photosPicked_conversionFails_showsAToast() async throws {
+        struct ConversionFailed: Error {}
+
+        let toasts = LockIsolated<[Toast]>([])
+        let store = TestStore(initialState: DocumentImportReducer.State()) {
+            DocumentImportReducer()
+        } withDependencies: {
+            $0.photosToPDF.execute = { _, _ in throw ConversionFailed() }
+            $0.toastPresenter.present = { value in
+                toasts.withValue { $0.append(value) }
+            }
+        }
+
+        await store.send(.binding(.set(\.photosPickerSelection, [PhotosPickerItem(itemIdentifier: "a")])))
+        await store.receive(\.photosConverted)
+        await store.finish()
+
+        #expect(store.state.destination == nil)
+        #expect(toasts.value.count == 1)
     }
 
     @Test

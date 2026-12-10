@@ -137,6 +137,18 @@ public struct SettingListView: View {
                                 }
                             }
                             .listRowBackground(Color.m3SurfaceContainer)
+
+                            Button {
+                                send(.photosButtonTapped)
+                            } label: {
+                                Label {
+                                    Text(.photos)
+                                        .foregroundStyle(Color.m3OnSurface)
+                                } icon: {
+                                    Image(systemName: "photo.on.rectangle")
+                                }
+                            }
+                            .listRowBackground(Color.m3SurfaceContainer)
                         }
 
                         if store.canScan {
