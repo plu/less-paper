@@ -1,4 +1,5 @@
 import ComposableArchitecture
+import PhotosUI
 import SwiftUI
 
 @ViewAction(for: DocumentImportReducer.self)
@@ -15,6 +16,17 @@ struct DocumentImportViewModifier: ViewModifier {
                     send(.fileImporterResult($0))
                 }
             )
+            .photosPicker(
+                isPresented: $store.isPresentingPhotosPicker,
+                selection: $store.photosPickerSelection,
+                matching: .images,
+                preferredItemEncoding: .current
+            )
+            .overlay {
+                if store.isConvertingPhotos {
+                    convertingPhotosOverlay
+                }
+            }
             .fullScreenCover(
                 isPresented: $store.isPresentingDocumentScanner
             ) {
@@ -29,6 +41,24 @@ struct DocumentImportViewModifier: ViewModifier {
                 ShareExtensionView(store: store)
                     .presentationDetents([.large])
             }
+    }
+
+    // Decoding and redrawing full-size photos takes seconds, and nothing else is on screen while
+    // it happens. The overlay also swallows taps, so the menu cannot start a second import.
+    private var convertingPhotosOverlay: some View {
+        ZStack {
+            Color.black.opacity(0.2)
+                .ignoresSafeArea()
+
+            VStack(spacing: 12) {
+                ProgressView()
+                    .controlSize(.large)
+                Text(.photosPreparing)
+                    .font(.subheadline)
+            }
+            .padding(24)
+            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+        }
     }
 }
 

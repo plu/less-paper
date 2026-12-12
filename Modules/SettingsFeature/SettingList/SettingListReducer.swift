@@ -30,6 +30,7 @@ public struct SettingListReducer {
 
         public enum View {
             case importButtonTapped
+            case photosButtonTapped
             case scanButtonTapped
         }
     }
@@ -129,6 +130,8 @@ public struct SettingListReducer {
                 switch viewAction {
                 case .importButtonTapped:
                     return .send(.documentImport(.view(.importButtonTapped)))
+                case .photosButtonTapped:
+                    return .send(.documentImport(.view(.photosButtonTapped)))
                 case .scanButtonTapped:
                     return .send(.documentImport(.view(.scanButtonTapped)))
                 }

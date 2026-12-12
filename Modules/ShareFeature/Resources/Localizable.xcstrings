@@ -222,6 +222,115 @@
         }
       }
     },
+    "photosCombineCancel": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einzeln"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Separately"
+          }
+        }
+      }
+    },
+    "photosCombineConfirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Dokument"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One document"
+          }
+        }
+      }
+    },
+    "photosCombineMessage": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Foto als ein Dokument mit einer Seite pro Foto importieren oder jedes Foto als eigenes Dokument?"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Fotos als ein Dokument mit einer Seite pro Foto importieren oder jedes Foto als eigenes Dokument?"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Import %lld photo as one document, with a page per photo, or each photo as a document of its own?"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Import %lld photos as one document, with a page per photo, or each photo as a document of its own?"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "photosCombineTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotos zusammenfassen?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Combine photos?"
+          }
+        }
+      }
+    },
+    "photosPreparing": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotos werden vorbereitet…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparing photos…"
+          }
+        }
+      }
+    },
     "rememberPassword": {
       "extractionState": "manual",
       "localizations": {

@@ -55,6 +55,7 @@ public struct DocumentListReducer: Sendable {
             case onRefresh
             case onLayoutChanged(isSplit: Bool)
             case onRowAppear(Document)
+            case photosButtonTapped
             case reloadButtonTapped
             case savedViewButtonTapped(SavedView)
             case scanButtonTapped
@@ -717,6 +718,8 @@ public struct DocumentListReducer: Sendable {
                         sortDirection: state.filter.input.sort.direction,
                         sortField: state.filter.input.sort.field
                     )
+                case .photosButtonTapped:
+                    return .send(.documentImport(.view(.photosButtonTapped)))
                 case .scanButtonTapped:
                     return .send(.documentImport(.view(.scanButtonTapped)))
                 case let .serverButtonTapped(server):
