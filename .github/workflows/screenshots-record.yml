@@ -23,8 +23,6 @@ defaults:
 env:
   GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-  # A secret fnox cannot decrypt fails the step, rather than running it with the variable unset.
-  FNOX_IF_MISSING: error
 
 jobs:
   record:
