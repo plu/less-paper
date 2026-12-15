@@ -293,8 +293,12 @@ there. Locally that is `fnox activate`'s directory hook, which exports the **def
 entering the repository. In CI it is an explicit wrapper on the workflow step:
 
 ```yaml
-- run: fnox exec -P ci -- mise ci:test:unit
+- run: fnox -c "$GITHUB_WORKSPACE/fnox.toml" exec -P ci -- mise ci:test:unit
 ```
+
+The `-c` with the workspace's full path makes fnox load the repository's `fnox.toml` and its
+imports, never a config file found by searching from the current directory. It does not keep out the
+runner's global `~/.config/fnox/config.toml`, which fnox always loads (see below).
 
 **Only steps that need something are wrapped.** `ci:clean`, `simulators:prepare`, `metadata:lint`,
 `release:resolve` and `release:tag` need no secret and invoke no `tuist`, so they stay bare and are

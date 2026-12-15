@@ -74,7 +74,7 @@ jobs:
         env:
           COMMAND: ${{ inputs.command }}
           TUIST_PAPERLESS_TEST_URL: http://192.168.64.1:9000
-        run: fnox exec -P ci -- bash --noprofile --norc -euo pipefail -c "$COMMAND"
+        run: fnox -c "$GITHUB_WORKSPACE/fnox.toml" exec -P ci -- bash --noprofile --norc -euo pipefail -c "$COMMAND"
 
       - name: Summary
         if: always()

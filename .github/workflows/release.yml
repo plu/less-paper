@@ -63,13 +63,13 @@ jobs:
 
       # The last step that touches nothing. Everything below writes.
       - name: Preflight
-        run: fnox exec -P ci -- mise run release:preflight ${{ inputs.build }}
+        run: fnox -c "$GITHUB_WORKSPACE/fnox.toml" exec -P ci -- mise run release:preflight ${{ inputs.build }}
 
       # Creates the version in App Store Connect when it does not exist yet - deliver is passed
       # app_version with skip_app_version_update off - and uploads the text either way. Nothing
       # can attach to a version that does not exist.
       - name: Upload the listing text and create the version
-        run: fnox exec -P ci -- mise run metadata:upload
+        run: fnox -c "$GITHUB_WORKSPACE/fnox.toml" exec -P ci -- mise run metadata:upload
         env:
           ASC_APP_VERSION: ${{ steps.resolve.outputs.version }}
           # The listing that describes this build, read from the commit that produced it. Without
@@ -78,20 +78,20 @@ jobs:
           ASC_METADATA_SHA: ${{ steps.resolve.outputs.sha }}
 
       - name: Frame the screenshots
-        run: fnox exec -P ci -- mise run ci:screenshots:frame
+        run: fnox -c "$GITHUB_WORKSPACE/fnox.toml" exec -P ci -- mise run ci:screenshots:frame
 
       - name: Upload the screenshots
-        run: fnox exec -P ci -- mise run ci:screenshots:upload
+        run: fnox -c "$GITHUB_WORKSPACE/fnox.toml" exec -P ci -- mise run ci:screenshots:upload
 
       # After the screenshots and before the submission, for the same reason they are: the version
       # has to exist, which the metadata step above creates, and everything has to be attached
       # before review is asked for. The preview is committed, so unlike the screenshots there is
       # nothing to render first.
       - name: Upload the preview video
-        run: fnox exec -P ci -- mise run ci:preview:upload
+        run: fnox -c "$GITHUB_WORKSPACE/fnox.toml" exec -P ci -- mise run ci:preview:upload
 
       - name: Submit for review
-        run: fnox exec -P ci -- mise run release:submit ${{ inputs.build }}
+        run: fnox -c "$GITHUB_WORKSPACE/fnox.toml" exec -P ci -- mise run release:submit ${{ inputs.build }}
 
       - name: Tag and release
         run: mise run release:tag ${{ inputs.build }}
