@@ -33,7 +33,11 @@ defaults:
 env:
   GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-  # A secret fnox cannot decrypt fails the step, rather than running it with the variable unset.
+  # fnox reads only this repo's fnox.toml: the runner's global config holds secrets for other
+  # projects, encrypted to keys it lacks. Pointing FNOX_CONFIG_DIR away also hides the default
+  # identity, so the key file is named. A secret that still fails to decrypt fails the step.
+  FNOX_CONFIG_DIR: /nonexistent
+  FNOX_AGE_KEY_FILE: ~/.config/fnox/age.txt
   FNOX_IF_MISSING: error
   TUIST_GITHUB_RUN_NUMBER: ${{ github.run_number }}
 

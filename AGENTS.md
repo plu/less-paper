@@ -321,7 +321,14 @@ default fnox only warns about a secret it cannot decrypt and runs the command wi
 unset, so the step fails later with an `unbound variable` that points nowhere near the cause. This
 happened when the keys moved to post-quantum `age1pq1…` recipients while `mise.toml` still pinned a
 fnox older than 1.52, the first release that reads `AGE-SECRET-KEY-PQ-1…` identities. Keep fnox at
-1.52 or newer, and give any new workflow that calls `fnox exec` the same setting.
+1.52 or newer, and give any new workflow that calls `fnox exec` the same settings.
+
+Those workflows also set `FNOX_CONFIG_DIR: /nonexistent` and `FNOX_AGE_KEY_FILE:
+~/.config/fnox/age.txt`. fnox always layers the global `~/.config/fnox/config.toml` on top of the
+project config, and on the runner that file holds secrets for other projects, encrypted to keys the
+runner does not have. Under `error` those secrets would fail every step. fnox has no switch to skip the
+global config, so `FNOX_CONFIG_DIR` points at a directory that has none. That also hides the default
+identity, which lives in the same directory, so the key file is named explicitly.
 
 ## A pull request title is a commit message
 
