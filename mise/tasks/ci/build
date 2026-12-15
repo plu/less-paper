@@ -10,6 +10,7 @@ EXPORT_OPTIONS_PLIST_PATH=$TMP_DIR/ExportOptions.plist
 trap "rm -rf $TMP_DIR" EXIT # Delete on exit
 
 if [ "${CI:-}" = "true" ]; then
+    : "${DISTRIBUTION_CERTIFICATE:?is not set - did fnox decrypt the ci profile?}"
     echo "Creating a temporary keychain"
     KEYCHAIN_PASSWORD=$(uuidgen)
     KEYCHAIN_PATH=$TMP_DIR/temp.keychain

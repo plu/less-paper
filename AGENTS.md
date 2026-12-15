@@ -316,6 +316,15 @@ fnox set --write-profile ci TUIST_TOKEN
 Any secret a tool picks up from the environment by itself belongs in a non-default profile for the
 same reason.
 
+**A secret fnox cannot decrypt in CI does not fail the step.** The runner's global fnox config sets
+`if_missing = "ignore"`, so `fnox exec` runs the command with that variable unset. The task then fails
+later with an `unbound variable` that points nowhere near the cause. Strict mode (`FNOX_IF_MISSING:
+error`) is not an option, because it also applies to that global config's own secrets, which the
+runner cannot decrypt. A task that needs a secret should check it up front, as `ci:build` does with
+`: "${DISTRIBUTION_CERTIFICATE:?…}"`. This happened when the keys moved to post-quantum `age1pq1…`
+recipients while `mise.toml` still pinned a fnox older than 1.52, the first release that reads
+`AGE-SECRET-KEY-PQ-1…` identities. Keep fnox at 1.52 or newer.
+
 ## A pull request title is a commit message
 
 **Every PR title takes a Conventional Commits prefix** — `feat:`, `fix:`, `docs:`, `chore:`,
