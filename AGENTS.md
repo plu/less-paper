@@ -316,6 +316,13 @@ fnox set --write-profile ci TUIST_TOKEN
 Any secret a tool picks up from the environment by itself belongs in a non-default profile for the
 same reason.
 
+**Every workflow that runs `fnox exec` sets `FNOX_IF_MISSING: error` in its top-level `env`.** By
+default fnox only warns about a secret it cannot decrypt and runs the command with that variable
+unset, so the step fails later with an `unbound variable` that points nowhere near the cause. This
+happened when the keys moved to post-quantum `age1pq1…` recipients while `mise.toml` still pinned a
+fnox older than 1.52, the first release that reads `AGE-SECRET-KEY-PQ-1…` identities. Keep fnox at
+1.52 or newer, and give any new workflow that calls `fnox exec` the same setting.
+
 ## A pull request title is a commit message
 
 **Every PR title takes a Conventional Commits prefix** — `feat:`, `fix:`, `docs:`, `chore:`,
