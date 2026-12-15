@@ -53,7 +53,7 @@ jobs:
 
       - run: mise ci:clean
 
-      - run: fnox -c "$GITHUB_WORKSPACE/fnox.toml" exec -P ci -- mise ci:screenshots:frame
+      - run: fnox exec -P ci -- mise ci:screenshots:frame
 
       - name: Contact sheet
         run: |
@@ -73,7 +73,7 @@ jobs:
 
       - name: Upload to App Store Connect
         if: inputs.upload
-        run: fnox -c "$GITHUB_WORKSPACE/fnox.toml" exec -P ci -- mise ci:screenshots:upload
+        run: fnox exec -P ci -- mise ci:screenshots:upload
 
       - name: Summary
         if: always()

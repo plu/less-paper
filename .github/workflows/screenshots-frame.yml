@@ -60,7 +60,7 @@ jobs:
       # app.
       - run: mise simulators:prepare
 
-      - run: fnox -c "$GITHUB_WORKSPACE/fnox.toml" exec -P ci -- mise ci:screenshots:frame
+      - run: fnox exec -P ci -- mise ci:screenshots:frame
 
       - name: Contact sheet
         run: |

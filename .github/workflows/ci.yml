@@ -68,14 +68,14 @@ jobs:
 
       - run: mise ci:clean
 
-      - run: fnox -c "$GITHUB_WORKSPACE/fnox.toml" exec -P ci -- mise ci:lint
+      - run: fnox exec -P ci -- mise ci:lint
 
       - run: mise simulators:prepare
 
       # Scoped to this step rather than the workflow, because it lands in every module's Info.plist
       # and so in every module's cache hash. At workflow level it also reached `ci:cache` below,
       # which warmed the whole graph under a hash no developer's `tuist generate` ever asks for.
-      - run: fnox -c "$GITHUB_WORKSPACE/fnox.toml" exec -P ci -- mise ci:test:unit
+      - run: fnox exec -P ci -- mise ci:test:unit
         env:
           TUIST_PAPERLESS_TEST_URL: http://192.168.64.1:9000
           # Selective testing runs only the modules whose fingerprint changed. FullTests turns that
@@ -113,7 +113,7 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
-      - run: fnox -c "$GITHUB_WORKSPACE/fnox.toml" exec -P ci -- mise ci:cache
+      - run: fnox exec -P ci -- mise ci:cache
         if: github.ref == 'refs/heads/main'
 
   test_ui:
@@ -148,7 +148,7 @@ jobs:
       - run: mise simulators:prepare
 
       # See the note on ci:test:unit for why this is not workflow-level.
-      - run: fnox -c "$GITHUB_WORKSPACE/fnox.toml" exec -P ci -- mise ci:test:ui
+      - run: fnox exec -P ci -- mise ci:test:ui
         env:
           TUIST_PAPERLESS_TEST_URL: http://192.168.64.1:9000
           FULL_TEST_RUN: ${{ contains(github.event.pull_request.labels.*.name, 'FullTests') }}
@@ -197,6 +197,6 @@ jobs:
       # Release is the one configuration the two test jobs never compile, so a warning that only
       # shows up under optimisation has nowhere else to be caught. The price is that it can block an
       # upload — which is the trade this flag exists to make.
-      - run: fnox -c "$GITHUB_WORKSPACE/fnox.toml" exec -P ci -- mise ci:build
+      - run: fnox exec -P ci -- mise ci:build
 
-      - run: fnox -c "$GITHUB_WORKSPACE/fnox.toml" exec -P ci -- mise ci:upload
+      - run: fnox exec -P ci -- mise ci:upload
