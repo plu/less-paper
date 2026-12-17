@@ -4,7 +4,6 @@ set -eou pipefail
 
 : "${TEST_SIMULATOR:?not set - it comes from mise.toml, so run this through mise}"
 : "${TEST_SIMULATOR_OS:?not set - it comes from mise.toml, so run this through mise}"
-: "${DUO_SIMULATOR_OS:?not set - it comes from mise.toml, so run this through mise}"
 
 # Every simulator this repository asks for by name, each as "<name>|<iOS version>". Tuist and
 # fastlane both resolve these by exact name, and neither creates one that is missing - so a runner
@@ -18,8 +17,7 @@ required_devices=(
     # on a missing device at the end of it.
     "iPhone 17 Pro Max|$TEST_SIMULATOR_OS"
     "iPad Pro 13-inch (M5)|$TEST_SIMULATOR_OS"
-    # On a runtime of its own, which supports no other device - see DUO_SIMULATOR_OS in mise.toml.
-    "iPhone Duo|$DUO_SIMULATOR_OS"
+    "iPhone Duo|$TEST_SIMULATOR_OS"
 )
 
 # A device whose runtime is gone keeps its name while being unbootable, which is enough for a
@@ -32,9 +30,9 @@ for entry in "${required_devices[@]}"; do
     version="${entry##*|}"
 
     # Matched on supported device types as well as version, because one version can come as more
-    # than one runtime: Xcode 27.2 installs iOS 27.2 twice, a general runtime and one for the iPhone
-    # Duo alone, and lists the Duo's first. By version only, `first` would hand every other device
-    # the Duo runtime and `simctl create` would refuse it with "Incompatible device".
+    # than one runtime: Xcode 27.2 installed iOS 27.2 twice, a general runtime and one for the
+    # iPhone Duo alone, and listed the Duo's first. By version only, `first` would hand every other
+    # device the Duo runtime and `simctl create` would refuse it with "Incompatible device".
     runtime=$(xcrun simctl list runtimes -j | jq -r --arg version "$version" --arg name "$name" '
         [.runtimes[]
             | select(.isAvailable and .platform == "iOS" and .version == $version)

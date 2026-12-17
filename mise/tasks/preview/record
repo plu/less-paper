@@ -39,9 +39,9 @@ tuist generate --no-open
 # happens to list first, so with 26.5 and 27.0 both installed the choice was ordering, not intent -
 # and a preview recorded a whole OS out of date looks plausible enough to ship.
 #
-# Version alone does not pin one runtime either: Xcode 27.2 installs iOS 27.2 twice, a general
-# runtime and one for the iPhone Duo alone, and lists the Duo's first. So the runtime must also
-# support the device, or the lookup below finds no device on it.
+# Version alone does not always pin one runtime either: Xcode 27.2 installed iOS 27.2 twice, a
+# general runtime and one for the iPhone Duo alone, and listed the Duo's first. So the runtime must
+# also support the device, or the lookup below finds no device on it.
 runtime=$(xcrun simctl list runtimes -j | jq -r --arg version "$TEST_SIMULATOR_OS" --arg name "$DEVICE" '
   [.runtimes[]
     | select(.isAvailable and .platform == "iOS" and .version == $version)
