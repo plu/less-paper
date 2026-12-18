@@ -26,7 +26,7 @@ postinstall = "brew bundle"
 
 [tools]
 xcbeautify = "3.2.1"
-tuist = "4.209.0"
+tuist = "4.220.0"
 git-lfs = "3.8.0"
 xcresultparser = "2.2.0"
 colima = "0.10.3"

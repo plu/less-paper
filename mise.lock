@@ -494,40 +494,45 @@ url = "https://github.com/realm/SwiftLint/releases/download/0.65.1/SwiftLint.amd
 url_api = "https://api.github.com/repos/realm/SwiftLint/releases/assets/524187612"
 
 [[tools.tuist]]
-version = "4.209.0"
+version = "4.220.0"
 backend = "aqua:tuist/tuist"
-specifiers = ["4.209.0"]
+specifiers = ["4.220.0"]
 unsupported_platforms = ["windows-x64"]
 
 [tools.tuist."platforms.linux-arm64"]
-checksum = "sha256:f3ca511361f528859eda8c264dfb7a833060f497a89eca9f6c8fe64f58ae59fe"
-url = "https://github.com/tuist/tuist/releases/download/4.209.0/tuist-linux-aarch64.tar.gz"
-url_api = "https://api.github.com/repos/tuist/tuist/releases/assets/578716291"
+checksum = "sha256:fa161626b1eb04032a503c5016ea1c91e904033d5335bf294aaa7b6427fb0ff7"
+checksum_source = "mise-versions"
+url = "https://github.com/tuist/tuist/releases/download/4.220.0/tuist-linux-aarch64.tar.gz"
+url_api = "https://api.github.com/repos/tuist/tuist/releases/assets/878217295"
 
 [tools.tuist."platforms.linux-arm64-musl"]
-checksum = "sha256:f3ca511361f528859eda8c264dfb7a833060f497a89eca9f6c8fe64f58ae59fe"
-url = "https://github.com/tuist/tuist/releases/download/4.209.0/tuist-linux-aarch64.tar.gz"
-url_api = "https://api.github.com/repos/tuist/tuist/releases/assets/578716291"
+checksum = "sha256:fa161626b1eb04032a503c5016ea1c91e904033d5335bf294aaa7b6427fb0ff7"
+checksum_source = "mise-versions"
+url = "https://github.com/tuist/tuist/releases/download/4.220.0/tuist-linux-aarch64.tar.gz"
+url_api = "https://api.github.com/repos/tuist/tuist/releases/assets/878217295"
 
 [tools.tuist."platforms.linux-x64"]
-checksum = "sha256:98e0820e08918201f43a693c5a7e12b48fa5f63e15eb0c27c219568177afa848"
-url = "https://github.com/tuist/tuist/releases/download/4.209.0/tuist-linux-x86_64.tar.gz"
-url_api = "https://api.github.com/repos/tuist/tuist/releases/assets/578716285"
+checksum = "sha256:7e80894ae1922e7aa2e320434afea1156a28c84fcb737630700dfcc44174c3c4"
+checksum_source = "mise-versions"
+url = "https://github.com/tuist/tuist/releases/download/4.220.0/tuist-linux-x86_64.tar.gz"
+url_api = "https://api.github.com/repos/tuist/tuist/releases/assets/878217293"
 
 [tools.tuist."platforms.linux-x64-musl"]
-checksum = "sha256:98e0820e08918201f43a693c5a7e12b48fa5f63e15eb0c27c219568177afa848"
-url = "https://github.com/tuist/tuist/releases/download/4.209.0/tuist-linux-x86_64.tar.gz"
-url_api = "https://api.github.com/repos/tuist/tuist/releases/assets/578716285"
+checksum = "sha256:7e80894ae1922e7aa2e320434afea1156a28c84fcb737630700dfcc44174c3c4"
+checksum_source = "mise-versions"
+url = "https://github.com/tuist/tuist/releases/download/4.220.0/tuist-linux-x86_64.tar.gz"
+url_api = "https://api.github.com/repos/tuist/tuist/releases/assets/878217293"
 
 [tools.tuist."platforms.macos-arm64"]
-checksum = "sha256:d390e058348729acfc79e30bcc467aef2aabe3881edbd2c8d43fa7f4d62ea1d7"
-url = "https://github.com/tuist/tuist/releases/download/4.209.0/tuist.zip"
-url_api = "https://api.github.com/repos/tuist/tuist/releases/assets/578716286"
+checksum = "sha256:3a045932a93aaf4e328e0bc0a5f6a3b475d76bb5736f8e7f86a5983bef83bfa0"
+url = "https://github.com/tuist/tuist/releases/download/4.220.0/tuist.zip"
+url_api = "https://api.github.com/repos/tuist/tuist/releases/assets/878217292"
 
 [tools.tuist."platforms.macos-x64"]
-checksum = "sha256:d390e058348729acfc79e30bcc467aef2aabe3881edbd2c8d43fa7f4d62ea1d7"
-url = "https://github.com/tuist/tuist/releases/download/4.209.0/tuist.zip"
-url_api = "https://api.github.com/repos/tuist/tuist/releases/assets/578716286"
+checksum = "sha256:3a045932a93aaf4e328e0bc0a5f6a3b475d76bb5736f8e7f86a5983bef83bfa0"
+checksum_source = "mise-versions"
+url = "https://github.com/tuist/tuist/releases/download/4.220.0/tuist.zip"
+url_api = "https://api.github.com/repos/tuist/tuist/releases/assets/878217292"
 
 [[tools.xcbeautify]]
 version = "3.2.1"
