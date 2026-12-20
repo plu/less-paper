@@ -1,0 +1,6 @@
+Dokumente laden wieder auf iPhones mit 12-Stunden-Format.
+
+• Behoben: War „24-Stunden-Format“ ausgeschaltet, schlug jede Dokumentliste mit einem Datum nach 12:59 Uhr mit „Unsupported date format“ fehl und blieb leer.
+• Behoben: Mit buddhistischem oder japanischem Kalender wurden Datumsangaben vom Server in der falschen Zeitrechnung gelesen, und beim Hochladen konnte das Ausstellungsdatum mit dem falschen Jahr gesendet werden.
+
+Wenn dir etwas auffällt, melde es bitte unter https://github.com/plu/less-paper/issues – so lässt es sich am schnellsten beheben.
